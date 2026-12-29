@@ -81,12 +81,11 @@ def main():
     corpus = Corpus(args.data)
     for seed in args.seeds:
         row = fit(corpus, args.model, seed, args.epochs, args.limit)
+        serialized = json.dumps(row, indent=2, allow_nan=False)
         print(args.model, seed, row["metrics"]["Macro F1"], flush=True)
         if args.out:
             args.out.mkdir(exist_ok=True, parents=True)
-            (args.out / f"{args.model}-{seed}.json").write_text(
-                json.dumps(row, indent=2) + "\n"
-            )
+            (args.out / f"{args.model}-{seed}.json").write_text(serialized + "\n")
 
 
 if __name__ == "__main__":

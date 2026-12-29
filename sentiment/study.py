@@ -4,6 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import platform
 from importlib.metadata import version
 from pathlib import Path
@@ -19,12 +20,55 @@ from .data import DATA, Corpus
 from .metrics import LABEL_NAMES, multilabel_metrics, tune_thresholds
 from .models import make_model
 from .train import evaluate
+from .verification import compare_numeric
 
 
 def dump(path, data):
     Path(path).write_text(
         json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
     )
+
+
+def check_study(actual, expected, path=()):
+    """Compare fresh results while keeping recorded inputs and choices exact."""
+    location = "/".join(path) or "study"
+    if type(actual) is not type(expected):
+        raise ValueError(f"{location}: study value type differs")
+    if isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            raise ValueError(f"{location}: study keys differ")
+        for key, value in expected.items():
+            check_study(actual[key], value, (*path, key))
+    elif isinstance(expected, list):
+        if len(actual) != len(expected):
+            raise ValueError(f"{location}: study list length differs")
+        for index, (item, value) in enumerate(zip(actual, expected, strict=True)):
+            check_study(item, value, (*path, str(index)))
+    elif isinstance(expected, float):
+        computed = (
+            (
+                path[:2] == ("dataset", "test_unknown_rate")
+                or path[0] == "rules"
+                or (path[0] in ("saved", "baseline") and "metrics" in path)
+                or (path[0] == "saved" and "paired_difference" in path)
+                or (path[0] == "saved" and path[-1] in ("macro_f1", "subset"))
+                or (
+                    path[0] == "replications"
+                    and len(path) == 3
+                    and path[-1] in ("mean", "sample_sd")
+                )
+            )
+            if path
+            else False
+        )
+        if computed:
+            compare_numeric(actual, expected, location)
+        elif not math.isfinite(actual) or not math.isfinite(expected):
+            raise ValueError(f"{location}: non-finite study value")
+        elif json.dumps(actual) != json.dumps(expected):
+            raise ValueError(f"{location}: study value differs")
+    elif actual != expected:
+        raise ValueError(f"{location}: study value differs")
 
 
 def bootstrap(y, prediction, draws):
@@ -156,11 +200,21 @@ def study(c, ref, runs):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=Path, default=Path("results/runs"))
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify regenerated evidence and use the versioned study for publication",
+    )
     args = parser.parse_args()
     c = Corpus()
     ref = json.loads(Path("models/reference.json").read_text())
     c.use_checkpoint_lookup()
     evidence = study(c, ref, args.runs)
+    if args.check:
+        canonical = json.loads(Path("results/study.json").read_text())
+        check_study(json.loads(json.dumps(evidence)), canonical)
+        evidence = canonical
+
     from .export import export
 
     export(c.vocab, ref)

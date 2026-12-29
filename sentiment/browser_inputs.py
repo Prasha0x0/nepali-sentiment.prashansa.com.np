@@ -40,7 +40,9 @@ def main():
         model = make_model(name, state["embedding.weight"].shape[0])
         model.load_state_dict(state)
         fixture["probs"][name] = evaluate(model, corpus.loader(corpus.test))[0].tolist()
-    Path(sys.argv[1]).write_text(json.dumps(fixture, ensure_ascii=False))
+    Path(sys.argv[1]).write_text(
+        json.dumps(fixture, ensure_ascii=False, allow_nan=False)
+    )
 
 
 if __name__ == "__main__":

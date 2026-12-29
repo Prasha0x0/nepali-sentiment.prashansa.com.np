@@ -14,10 +14,10 @@ from .clean import EMOJI_NAMES, clean_text
 from .data import token_ids
 from .metrics import LABEL_NAMES, probs_to_labels
 from .models import RNN_CONFIGS, make_model
+from .verification import CPU_ATOL, compare_numeric
 
 PUBLIC = Path("site/public/data")
 SITE = Path("site/src/data")
-DEMO_ATOL = 1e-4
 
 
 def compact(path, value):
@@ -87,21 +87,6 @@ def check_demonstrations(arrays, states, examples, expected_examples, ref):
     return reference_states, max_state_error, max_probability_error
 
 
-def compare_numeric(actual, expected, name, shape=None):
-    actual = np.asarray(actual, dtype=np.float64)
-    expected = np.asarray(expected, dtype=np.float64)
-    if actual.shape != expected.shape or (shape is not None and actual.shape != shape):
-        raise ValueError(f"{name}: demonstration dimensions differ")
-    if not np.isfinite(actual).all() or not np.isfinite(expected).all():
-        raise ValueError(f"{name}: non-finite demonstration values")
-    error = float(np.max(np.abs(actual - expected)))
-    if error > DEMO_ATOL:
-        raise ValueError(
-            f"{name}: maximum absolute error {error:g} exceeds {DEMO_ATOL:g}"
-        )
-    return error
-
-
 def export(vocab, ref, public=PUBLIC, site=SITE, *, states_only=False):
     published_examples = (SITE / "examples.json").read_bytes()
     expected_examples = json.loads(published_examples)
@@ -167,7 +152,7 @@ def export(vocab, ref, public=PUBLIC, site=SITE, *, states_only=False):
     )
     if states_only:
         print(
-            f"Seven demonstrations match within {DEMO_ATOL:g}. "
+            f"Seven demonstrations match within {CPU_ATOL:g}. "
             f"Maximum state error {state_error:g}, probability error {probability_error:g}."
         )
         return

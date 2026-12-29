@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { withBrowser } from "./preview.mjs";
+import verification from "../../sentiment/verification.json" with { type: "json" };
+import parity from "../../results/browser.json" with { type: "json" };
 import score from "../dist/score.json" with { type: "json" };
 await withBrowser(
   async (origin, browser) => {
@@ -56,11 +58,16 @@ await withBrowser(
         score.samples[1].decisions[m].labels,
       );
       const values = await panel.locator(".prob").allTextContents();
-      values.forEach((n, i) =>
+      const expected = score.samples[1].decisions[m].probs;
+      assert.equal(values.length, expected.length);
+      values.forEach((text, i) => {
+        assert.match(text, /^[01]\.\d{3}$/);
+        // The lab uses float16 weights and displays three decimal places.
+        const displayAndQuantization = 0.0005 + parity.maxProbabilityError.float16;
         assert.ok(
-          Math.abs(Number(n) - score.samples[1].decisions[m].probs[i]) < 0.002,
-        ),
-      );
+          Math.abs(Number(text) - expected[i]) <= displayAndQuantization + verification.absoluteTolerance,
+        );
+      });
     }
     assert.equal(
       await page.locator("#tokens span").filter({ hasText: "unknown" }).count(),

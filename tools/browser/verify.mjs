@@ -10,6 +10,18 @@ import {
   loadLab,
 } from "/recurrent.js";
 
+function absoluteError(actual, expected) {
+  if (!Number.isFinite(actual) || !Number.isFinite(expected))
+    throw Error("Nonfinite parity value");
+  return Math.abs(actual - expected);
+}
+
+function probabilityError(actual, expected) {
+  if (actual.length !== labels.length || expected.length !== labels.length)
+    throw Error("Probability dimensions differ");
+  return Math.max(...actual.map((value, i) => absoluteError(value, expected[i])));
+}
+
 function metrics(truth, probs, thresholds) {
   const n = truth.length,
     t = [0, 0, 0],
@@ -123,21 +135,16 @@ export async function measure() {
       if (precision === 32) fullPrecision.set(name, probs);
       else {
         const full = fullPrecision.get(name);
-        probs.forEach((row, i) =>
-          row.forEach((p, j) => {
-            result.maxQuantizationChange = Math.max(
-              result.maxQuantizationChange,
-              Math.abs(p - full[i][j]),
-            );
-          }),
-        );
+        probs.forEach((row, i) => {
+          result.maxQuantizationChange = Math.max(
+            result.maxQuantizationChange,
+            probabilityError(row, full[i]),
+          );
+        });
       }
-      probs.forEach((row, i) =>
-        row.forEach(
-          (p, j) =>
-            (error = Math.max(error, Math.abs(p - fx.probs[name][i][j]))),
-        ),
-      );
+      probs.forEach((row, i) => {
+        error = Math.max(error, probabilityError(row, fx.probs[name][i]));
+      });
       if (precision === 16) {
         probs.forEach((row, i) => {
           if (
@@ -154,17 +161,14 @@ export async function measure() {
         for (const [k, v] of Object.entries(scores))
           result.maxMetricError = Math.max(
             result.maxMetricError,
-            Math.abs(study.saved[name].metrics[k] - v),
+            absoluteError(v, study.saved[name].metrics[k]),
           );
       }
       examples.forEach((ex, i) => {
         const ids = encode(clean(ex.text), table);
         if (ids.join() !== ex.ids.join()) throw Error("example ids");
         const { states, probs: p } = forward(name, ids, weights);
-        p.forEach(
-          (v, j) =>
-            (error = Math.max(error, Math.abs(v - ex.models[name].probs[j]))),
-        );
+        error = Math.max(error, probabilityError(p, ex.models[name].probs));
         const mask = select(p, thresholds);
         result.labelMismatches += Number(
           labels.filter((_, j) => mask[j]).join(" + ") !==
@@ -174,16 +178,21 @@ export async function measure() {
           const e = manifest.arrays.find(
             (e) => e.file === "states.bin" && e.name === i + "/" + name,
           );
+          if (
+            !e || states.length !== e.shape[0] ||
+            states.some((row) => row.length !== e.shape[1])
+          )
+            throw Error("Demonstration state dimensions differ");
           states.forEach((h, t) =>
             h.forEach((v, j) => {
               result.maxStateError = Math.max(
                 result.maxStateError,
-                Math.abs(
-                  v -
-                    stateBuffer.getFloat32(
-                      e.offset + 4 * (t * h.length + j),
-                      true,
-                    ),
+                absoluteError(
+                  v,
+                  stateBuffer.getFloat32(
+                    e.offset + 4 * (t * h.length + j),
+                    true,
+                  ),
                 ),
               );
             }),

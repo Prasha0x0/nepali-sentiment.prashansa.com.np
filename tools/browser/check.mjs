@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve, join } from "node:path";
 import { chromium } from "playwright";
+import { assertClose, compareBrowserReport } from "./comparison.mjs";
 
 const dir = await mkdtemp(join(tmpdir(), "nepali-parity-"));
 const compile = spawnSync(
@@ -76,28 +77,19 @@ try {
   );
   measured.chromiumVersion = browser.version();
   console.log(JSON.stringify(measured));
-  assert.ok(
-    measured.maxProbabilityError.float32 < 1e-5 &&
-      measured.maxProbabilityError.float16 < 0.002 &&
-      measured.maxQuantizationChange < 0.002,
-  );
-  assert.ok(measured.maxMetricError < 0.0005 && measured.maxStateError < 1e-5);
+  assertClose(measured.maxProbabilityError.float32, 0, "float32 probabilities");
+  assertClose(measured.maxMetricError, 0, "study metrics");
+  assertClose(measured.maxStateError, 0, "demonstration states");
+  // These errors include the deliberate change from float32 to float16.
+  assert.ok(measured.maxProbabilityError.float16 < 0.002, "float16 probability budget");
+  assert.ok(measured.maxQuantizationChange < 0.002, "float16 quantization budget");
   assert.equal(measured.labelMismatches, 0);
   assert.equal(measured.float32TestLabelMismatches, 0);
   const path = "results/browser.json";
   if (process.argv.includes("--write"))
     await writeFile(path, JSON.stringify(measured, null, 2) + "\n");
-  else {
-    const reference = JSON.parse(await readFile(path, "utf8"));
-    for (const k of [
-      "comments",
-      "examples",
-      "testedWords",
-      "wordKeys",
-      "labelMismatches",
-    ])
-      assert.equal(measured[k], reference[k]);
-  }
+  else
+    compareBrowserReport(measured, JSON.parse(await readFile(path, "utf8")));
 } finally {
   await browser?.close();
   serve.close();

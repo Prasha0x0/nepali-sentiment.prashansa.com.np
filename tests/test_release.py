@@ -15,6 +15,7 @@ from sentiment.metrics import multilabel_metrics, probs_to_labels
 from sentiment.models import RNN_CONFIGS, make_model
 from sentiment.publish import publish
 from sentiment.train import evaluate
+from sentiment.verification import compare_numeric
 
 
 def read(path):
@@ -41,8 +42,10 @@ def test_corpus(corpus):
     assert corpus.ids("नाम सम्पर्क") == [1, 1]
     assert corpus.ids(clean_text("मलाई")) == [1]
     keys = [k for i in corpus.test for k in corpus.keys[i]]
-    assert np.mean([k not in corpus.vocab for k in keys]) == pytest.approx(
-        read("results/study.json")["dataset"]["test_unknown_rate"], abs=1e-12
+    compare_numeric(
+        np.mean([k not in corpus.vocab for k in keys]),
+        read("results/study.json")["dataset"]["test_unknown_rate"],
+        "test unknown rate",
     )
     manifest = read("site/public/data/manifest.json")
     table = np.fromfile(
@@ -67,16 +70,17 @@ def test_saved_model(name, corpus):
     model.load_state_dict(state)
     probs, _ = evaluate(model, corpus.loader(corpus.test))
     scores, _ = multilabel_metrics(corpus.y[corpus.test], probs, ref["thresholds"])
-    assert scores == pytest.approx(
-        read("results/study.json")["saved"][name]["metrics"], abs=0.0005
-    )
+    expected = read("results/study.json")["saved"][name]["metrics"]
+    assert scores.keys() == expected.keys()
+    for metric, score in scores.items():
+        compare_numeric(score, expected[metric], f"{name}/{metric}")
     examples = read("site/src/data/examples.json")
     for e in examples:
         ids = corpus.ids(clean_text(e["text"]))
         assert ids == e["ids"]
         with torch.inference_mode():
             p = model(torch.tensor([ids]), torch.tensor([len(ids)])).sigmoid()[0]
-        assert p.tolist() == pytest.approx(e["models"][name]["probs"], abs=1e-6)
+        compare_numeric(p.tolist(), e["models"][name]["probs"], f"{name} probabilities")
 
 
 def test_cleaning():
@@ -101,8 +105,10 @@ def test_published_results(tmp_path, monkeypatch):
     assert sizes < 400_000
     for name, rep in evidence["replications"].items():
         assert [r["seed"] for r in rep["runs"]] == list(range(42, 52))
-        assert rep["mean"] == pytest.approx(
-            np.mean([r["metrics"]["Macro F1"] for r in rep["runs"]])
+        scores = [r["metrics"]["Macro F1"] for r in rep["runs"]]
+        compare_numeric(np.mean(scores), rep["mean"], f"{name} replication mean")
+        compare_numeric(
+            np.std(scores, ddof=1), rep["sample_sd"], f"{name} replication SD"
         )
         assert sum(b["n"] for b in evidence["saved"][name]["unknown_bins"]) == 601
     with open("results/comparison.csv") as stream:
@@ -165,4 +171,4 @@ def test_paired_resampling():
     rule = np.ones_like(y)
     ref = multilabel_metrics(y, rule, [0.5] * 3)[0]
     for key in ("Macro F1", "Subset Accuracy"):
-        assert perfect[key]["interval"] == pytest.approx([1 - ref[key]] * 2)
+        compare_numeric(perfect[key]["interval"], [1 - ref[key]] * 2, key)

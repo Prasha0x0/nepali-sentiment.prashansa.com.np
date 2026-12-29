@@ -12,10 +12,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: uv sync --locked --python 3.12
+      - run: uv sync --locked --python 3.12.3
       - run: uv run ruff check .
-      - run: uv run python -m sentiment.study
-      - run: git diff --exit-code -- README.md DATA.md figures site/src/data site/public/data results/comparison.csv
+      - run: uv run python -m sentiment.study --check
+      - run: git diff --exit-code -- README.md DATA.md figures site/src/data site/public/data results/comparison.csv results/study.json
       - run: uv run pytest -q
       - run: uv run python tools/notebook.py
       - run: uv run python tools/browser_check.py
