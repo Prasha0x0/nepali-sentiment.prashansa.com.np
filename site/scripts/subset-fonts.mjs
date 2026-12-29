@@ -7,7 +7,7 @@ function words(node) {
   return (
     (node.value ?? '') +
     (node.attrs ?? [])
-      .filter((a) => ['alt', 'aria-label', 'title'].includes(a.name))
+      .filter((a) => ['alt', 'aria-label', 'title', 'data-words', 'data-example', 'data-key'].includes(a.name))
       .map((a) => a.value)
       .join(' ') +
     (node.childNodes ?? []).map(words).join(' ')
@@ -40,7 +40,10 @@ if (/[\u0900-\u097f]/.test(used))
 let css = '';
 for (const dir of ['public/fonts', 'dist/fonts']) await mkdir(dir, { recursive: true });
 for (const [family, name, from] of jobs) {
-  const bytes = await subsetFont(await readFile(join('node_modules', from)), used, {
+  const devanagari = name === 'devanagari';
+  // subset-font keeps all OpenType layout features and their glyph closure by default.
+  const characters = devanagari ? used + '\u200c\u200d\u25cc' : used;
+  const bytes = await subsetFont(await readFile(join('node_modules', from)), characters, {
     targetFormat: 'woff2',
     ...(name==='newsreader' ? {variationAxes:{wght:450,opsz:48}} : {}),
   });
@@ -53,7 +56,7 @@ for (const [family, name, from] of jobs) {
       ';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/' +
       name +
       '.woff2) format("woff2");' +
-      (name === 'devanagari' ? 'unicode-range:U+0900-097F;' : '') +
+      (devanagari ? 'unicode-range:U+0900-097F,U+200C-200D,U+25CC;' : '') +
       '}\n';
 }
 for (const dir of ['public/fonts', 'dist/fonts']) await writeFile(join(dir, 'fonts.css'), css);

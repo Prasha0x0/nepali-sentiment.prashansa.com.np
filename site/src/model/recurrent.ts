@@ -14,11 +14,11 @@ const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
 
 export function cleaner(names: string[]) {
   const emoji = new RegExp(names.join("|"), "g");
-  return (text: string) =>
+  return (text: string, forDisplay = false) =>
     text
       .replaceAll("[सम्पर्क]", " ")
       .normalize("NFC")
-      .replace(/[\u200c\u200d]/gu, "")
+      .replace(forDisplay ? /(?<![\u0900-\u097f])[\u200c\u200d]|[\u200c\u200d](?![\u0900-\u097f])/gu : /[\u200c\u200d]/gu, "")
       .replaceAll("\u093e\u0947", "\u094b")
       .replaceAll("\u093e\u0948", "\u094c")
       .replaceAll("\u0905\u093e", "\u0906")
@@ -26,7 +26,7 @@ export function cleaner(names: string[]) {
       .replace(/https?:\/\/\S+|www\.\S+/gu, " ")
       .replace(emoji, " $& ")
       .replace(/[0-9\u0966-\u096f]+/gu, " ")
-      .replace(/[^\u0900-\u0963\u0970-\u097fa-z_\s]/gu, " ")
+      .replace(/[^\u0900-\u0963\u0970-\u097f\u200c\u200da-z_\s]/gu, " ")
       .replace(/(?<![a-z])_+|_+(?![a-z])/gu, " ")
       .trim()
       .replace(/\s+/gu, " ");

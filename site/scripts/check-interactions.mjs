@@ -50,6 +50,11 @@ await withBrowser(
     await page.goto(origin + "/lab/");
     await page.locator("#load-models").click();
     await page.getByText("Computed locally.", { exact: true }).waitFor();
+    assert.equal(await page.locator("#tokens span").last().textContent(), "पर्\u200dयो");
+    for (const m of score.models) {
+      assert.equal(await page.locator('[data-model="' + m + '"] .decision').textContent(),
+        score.samples[0].decisions[m].labels);
+    }
     await page.getByRole("button", { name: "Meeting", exact: true }).click();
     for (const m of score.models) {
       const panel = page.locator('[data-model="' + m + '"]');

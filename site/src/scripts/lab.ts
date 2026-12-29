@@ -99,7 +99,11 @@ function inspect() {
 function read() {
   if (!engine) return;
   const clean = engine.clean(field.value);
-  words = clean ? clean.split(" ") : [];
+  const modelWords = clean ? clean.split(" ") : [];
+  const displayWords = engine.clean(field.value, true).split(" ");
+  words = modelWords.map((word, i) =>
+    displayWords[i]?.replace(/[\u200c\u200d]/gu, "") === word ? displayWords[i] : word,
+  );
   ids = encode(clean, engine.vocab);
   readings = panels.map((panel) => {
     const model = panel.dataset.model as Model,
