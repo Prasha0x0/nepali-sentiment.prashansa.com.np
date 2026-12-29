@@ -42,7 +42,7 @@ def figure(saved):
     return "".join(parts) + "</g></svg>\n"
 
 
-def publish(e, browser, historical):
+def publish(e, browser, historical, overlap):
     d = e["dataset"]
     saved = e["saved"]
     runs = e["replications"]
@@ -175,6 +175,8 @@ I split by the label combination with seed {e["settings"]["seed"]}: {d["split"][
 
 Contact-number candidates are marked `[सम्पर्क]`. Person-name candidates are marked `[नाम]`. Whitespace around a masked span can change. The screen marked {d["masked_name_tokens"]:,} word positions in {d["records_with_masked_names"]:,} records. Four contact candidates were masked. Their ownership and purpose are unverified. I used local Nepali entity recognition, surnames and honorific patterns. Automatic screening can miss names or mask ordinary words. A second screen covered surname spellings in both scripts, titles, honorifics and contact patterns. It suppressed 46 whole comments, including every candidate from the residual review. An addendum review led to full masking of another 16 comments. These rounds retained row membership and cleaned token counts while removing some ordinary words. In a private comparison with the source, 1,696 of the released comments retained their complete original text. Released comments can still be linked to the source by comparing row order or matching verbatim text. The filtered hashes are a lookup format and allow testing visible words. Saved weights were originally trained on private inputs. Neither masking nor filtering guarantees anonymity.
 
+Among the {overlap["test_rows"]} public test comments, {overlap["exact_matches_with_visible_text"]} has visible text and exactly matches a training comment, and {overlap["exact_matches_with_only_masking_markers"]} other test comments match training text made entirely of masking markers ([overlap counts](results/text-overlap.json)).
+
 For a removal or correction, open a [GitHub issue](https://github.com/Prasha0x0/nepali-sentiment.prashansa.com.np/issues) with the record number, counting the first comment as 1. Supply only the record number in public. Request a private follow-up there if further details are necessary.
 """)
 
@@ -184,4 +186,5 @@ if __name__ == "__main__":
         json.loads(Path("results/study.json").read_text()),
         json.loads(Path("results/browser.json").read_text()),
         json.loads(Path("results/historical.json").read_text()),
+        json.loads(Path("results/text-overlap.json").read_text()),
     )

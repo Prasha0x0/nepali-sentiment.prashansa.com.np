@@ -246,6 +246,7 @@ def main():
         evidence,
         json.loads(Path("results/browser.json").read_text()),
         json.loads(Path("results/historical.json").read_text()),
+        json.loads(Path("results/text-overlap.json").read_text()),
     )
 
 

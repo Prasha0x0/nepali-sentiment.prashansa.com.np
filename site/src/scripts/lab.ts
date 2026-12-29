@@ -17,6 +17,9 @@ const field = get<HTMLTextAreaElement>("sentence"),
 const panels = Array.from(
   document.querySelectorAll<HTMLElement>("[data-model]"),
 );
+const scoreContext = get("score-context");
+const savedScoresNotice =
+  "These saved scores are for the previous food example. Choose “Load models and read” to score your text.";
 let engine:
   | {
       clean: ReturnType<typeof cleaner>;
@@ -105,6 +108,15 @@ function read() {
     displayWords[i]?.replace(/[\u200c\u200d]/gu, "") === word ? displayWords[i] : word,
   );
   ids = encode(clean, engine.vocab);
+  const known = ids.filter((id) => id !== 1).length;
+  const coverage = modelWords.length
+    ? known + " of " + ids.length + (ids.length === 1 ? " word known." : " words known.") +
+      (modelWords.length > ids.length ? " Only the first " + ids.length + " cleaned tokens were read." : "")
+    : "0 words known. With no words left after cleaning, the models read one unknown token.";
+  scoreContext.textContent = coverage + (known === 0
+    ? " The networks recognized no words, so these raw scores tell you nothing about the sentiment. Inputs with the same sequence of unknown IDs give identical scores."
+    : "");
+  scoreContext.parentElement!.toggleAttribute("data-no-known", known === 0);
   readings = panels.map((panel) => {
     const model = panel.dataset.model as Model,
       result = forward(model, ids, engine!.weights);
@@ -153,6 +165,11 @@ button.addEventListener("click", async () => {
 field.addEventListener("input", () => {
   get("meaning").textContent="";
   clearTimeout(timer);
+  if (!engine) {
+    scoreContext.textContent = savedScoresNotice;
+    return;
+  }
+  scoreContext.textContent = "Showing the previous scores while this edit is processed.";
   timer = window.setTimeout(read, 120);
 });
 slider.addEventListener("input", inspect);
@@ -169,8 +186,9 @@ document
           field.selectionEnd,
           "end",
         );
-      if(engine) read();
-      else get("lab-status").textContent="Load the models to read this edit. The results below still show the saved food example.";
+      clearTimeout(timer);
+      if (engine) read();
+      else scoreContext.textContent = savedScoresNotice;
       field.focus();
     }),
   );

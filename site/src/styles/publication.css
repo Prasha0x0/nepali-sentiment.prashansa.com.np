@@ -243,6 +243,8 @@ textarea:focus-visible {
 #word-lookup {color:var(--muted); font-size:.9rem;}
 .model-proofs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,4vw,64px); padding:clamp(24px,4vw,60px) max(var(--gutter),calc((100% - 1180px)/2)); background:light-dark(#f3e5c7,#29231c); }
 .model-proofs h2 {font:450 clamp(2.25rem,3.7vw,3.8rem)/1 var(--display); margin:0; padding-top:.28em; border-top:3px double var(--line);}
+#score-context {grid-column:1 / -1; margin:0;}
+.model-proofs[data-no-known] :is(.decision,.selection-heading,.selected,.label-mark) {display:none;}
 .model-proofs .decision {font-size:1.08rem;}
 .model-proofs table { width:100%; }
 @media(max-width:760px){.model-proofs {grid-template-columns:minmax(0,1fr);} }

@@ -127,7 +127,12 @@ def test_published_results(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     Path("site/src/data").mkdir(parents=True)
     Path("figures").mkdir()
-    publish(evidence, browser, read(root / "results/historical.json"))
+    publish(
+        evidence,
+        browser,
+        read(root / "results/historical.json"),
+        read(root / "results/text-overlap.json"),
+    )
     for file in [
         "README.md",
         "DATA.md",
@@ -136,6 +141,26 @@ def test_published_results(tmp_path, monkeypatch):
         "site/src/data/browser.json",
     ]:
         assert Path(file).read_bytes() == (root / file).read_bytes()
+
+
+def test_public_text_overlap():
+    import re
+
+    from sentiment.data import DATA
+
+    with DATA.open(encoding="utf-8-sig", newline="") as stream:
+        texts = [row["text"] for row in csv.DictReader(stream)]
+    corpus = Corpus()
+    training_texts = {texts[i] for i in corpus.train}
+    matches = [texts[i] for i in corpus.test if texts[i] in training_texts]
+    with_visible_text = sum(
+        bool(re.sub(r"\[(?:नाम|सम्पर्क)\]", "", text).strip()) for text in matches
+    )
+    assert read("results/text-overlap.json") == {
+        "test_rows": len(corpus.test),
+        "exact_matches_with_visible_text": with_visible_text,
+        "exact_matches_with_only_masking_markers": len(matches) - with_visible_text,
+    }
 
 
 def test_masked_data_contract():
