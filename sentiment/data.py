@@ -14,6 +14,10 @@ from .hashing import word_hash
 DATA = Path("data/nepali_sentiment.csv")
 
 
+def token_ids(text, vocab):
+    return [vocab.get(word_hash(w), 1) for w in text.split()][:40] or [1]
+
+
 class Corpus:
     def __init__(self, path=DATA):
         self.text = []
@@ -50,7 +54,7 @@ class Corpus:
         self.vocab = json.loads(Path("models/visible_lookup.json").read_text())
 
     def ids(self, text):
-        return [self.vocab.get(word_hash(w), 1) for w in text.split()][:40] or [1]
+        return token_ids(text, self.vocab)
 
     def encoded(self, index):
         return [self.vocab.get(key, 1) for key in self.keys[index]][:40] or [1]

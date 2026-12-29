@@ -163,7 +163,7 @@ def main():
     evidence = study(c, ref, args.runs)
     from .export import export
 
-    export(c, ref)
+    export(c.vocab, ref)
     dump("results/study.json", evidence)
     with open("results/comparison.csv", "w") as f:
         w = csv.writer(f, lineterminator="\n")

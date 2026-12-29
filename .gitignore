@@ -6,4 +6,3 @@ node_modules/
 *.pt
 *.zip
 *.tgz
-/site/public/data/states.bin
