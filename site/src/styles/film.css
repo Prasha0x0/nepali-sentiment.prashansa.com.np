@@ -386,7 +386,6 @@ body:has(#film[data-chapter]:not([data-chapter="line"])) {
 
 .dial-reading { white-space:nowrap; margin-right:0.8em; }
 
-:root:not(.js) .transport :is([data-play],.scrub) { display:none; }
 .mast [hidden], .transport [hidden] { display:none !important; }
 .mast[data-film-header][data-past] { background:#302720; color:#fbf2da; }
 .press-notes { text-shadow:0 1px 4px #241c16; }
@@ -426,4 +425,8 @@ body:has(#film[data-chapter]:not([data-chapter="line"])) {
 }
 @media(max-height:690px) and (orientation:portrait) {
   :is([data-chapter="line"],[data-chapter="meeting"]) .press-notes { bottom:110px; }
+}
+
+@media(max-width:650px) and (height > 690px) and (orientation:portrait) {
+  [data-chapter="rule"] .press-notes { bottom:119px; }
 }

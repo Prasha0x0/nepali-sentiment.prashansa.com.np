@@ -9,4 +9,4 @@ import {rows,format,models,study,bestCheckpoint,archivedNetworks,archivedXlmr} f
 <table><caption>Macro F1 for the same four checkpoints</caption><thead><tr><th scope="col">Network</th><th scope="col">Before masking</th><th scope="col">Public masked</th></tr></thead>
 <tbody>{models.map(name=><tr><th scope="row">{name}</th><td>{format(archivedNetworks[name].metrics['Macro F1'])}</td><td>{format(study.saved[name].metrics['Macro F1'])}</td></tr>)}</tbody></table>
 </section>
-<aside class="archive"><h2>From the archived study</h2><p>XLM-R reached <strong>{format(archivedXlmr['Macro F1'])}</strong> macro F1 on the original text before masking. Its fine-tuned weights are lost, so a score on the public masked text is unavailable.</p></aside></figure>
+<section class="archive"><h2>From the archived study</h2><p>XLM-R reached <strong>{format(archivedXlmr['Macro F1'])}</strong> macro F1 on the original text before masking. Its fine-tuned weights are lost, so a score on the public masked text is unavailable.</p></section></figure>

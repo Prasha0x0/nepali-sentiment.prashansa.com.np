@@ -218,7 +218,7 @@ textarea:focus-visible {
 .spread h2 { border-top:3px double var(--line); padding-top:.22em; }
 .lab .read-state { font-variant-numeric:tabular-nums; }
 .lab .tokens .current { background:var(--ink); color:var(--paper); }
-.lab [hidden], :root:not(.js) .lab :is(button,textarea,details,#step,label,output) {display:none;}
+.lab [hidden], .lab:not([data-ready]) :is(button,textarea,details,#step,label,output,[data-step-help]) {display:none;}
 .opening .eyebrow { color:var(--muted); }
 @media(max-width:650px) {
  .press-plate img { height:clamp(190px,78vw,360px); }

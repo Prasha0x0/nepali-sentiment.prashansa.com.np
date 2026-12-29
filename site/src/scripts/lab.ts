@@ -174,3 +174,5 @@ document
       field.focus();
     }),
   );
+
+field.closest(".lab")?.setAttribute("data-ready", "");

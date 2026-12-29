@@ -20,6 +20,9 @@ const range = root.querySelector<HTMLInputElement>('input')!;
 const label = root.querySelector('output')!;
 const cues = [...root.querySelectorAll<HTMLElement>('.film-cue')];
 const { duration, chapters } = config.film;
+const closingStill = config.film.stills.rule;
+// At the slider endpoint, hold the Rule plate before its transition to the opening.
+const frameTime = () => time === duration ? closingStill : time;
 const parameter = new URLSearchParams(location.search).get('film');
 const capture = parameter !== null && parameter.trim() !== '' && Number.isFinite(Number(parameter));
 const wrap = (t: number) => ((t % duration) + duration) % duration;
@@ -129,6 +132,7 @@ function updateCopy() {
     if(wordLabel.textContent!==words[at]) wordLabel.textContent=words[at];
   }
   if (fallback) {
+    const frame = frameTime();
     void loadStill(i);
     const next = (i + 1) % chapters.length;
     const end = next === 0 ? duration : chapters[next].start;
@@ -136,10 +140,10 @@ function updateCopy() {
     const loaded = stillImages.has(i);
     if (loaded) {
       lastStill = i;
-      if (end - time <= 1) void loadStill(next);
+      if (end - frame <= 1) void loadStill(next);
     }
     const blend = loaded && stillImages.has(next) && !reduced.matches
-      ? Math.max(0, 1 - (end - time) / fade)
+      ? Math.max(0, 1 - (end - frame) / fade)
       : 0;
     const posterTime = phone.matches ? config.film.poster.tall : config.film.poster.wide;
     for (const [j, img] of stillImages) {
@@ -182,7 +186,7 @@ function useStills() {
 }
 function draw() {
   try {
-    scene?.seek(time);
+    scene?.seek(frameTime());
   } catch {
     useStills();
   }
@@ -351,9 +355,18 @@ document.addEventListener('keydown', (e) => {
     toggle();
   }
 });
+function holdPosition() {
+  held = true;
+  sync();
+}
+range.addEventListener('pointerdown', holdPosition);
+range.addEventListener('keydown', (event) => {
+  if (['Home', 'End', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(event.key))
+    holdPosition();
+});
 range.addEventListener('input', () => {
-  time = Math.min(duration - 0.001, range.valueAsNumber);
-  previous = 0;
+  holdPosition();
+  time = range.valueAsNumber;
   draw();
 });
 for (const mark of root.querySelectorAll<HTMLElement>('.marks span'))
@@ -402,3 +415,5 @@ function afterLoad() {
 if (document.readyState === 'complete') afterLoad();
 else window.addEventListener('load', afterLoad, { once: true });
 sync();
+button.hidden = false;
+root.querySelector<HTMLElement>('.scrub')!.hidden = false;

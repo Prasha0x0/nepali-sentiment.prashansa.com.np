@@ -35,8 +35,8 @@ const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
       <div data-note="4" hidden><p class="press-caption">Always all labels · {format(rule['Macro F1'])}</p><p class="press-detail">Height shows the lead over the rule, enlarged.</p><p class="press-key rule-key">{models.map(m=><span>{m} {format(study.saved[m].metrics['Macro F1'])}</span>)}</p></div>
     </div>
     <div class="transport">
-      <button type="button" data-play aria-label="Pause film">Pause</button>
-      <div class="scrub">
+      <button hidden type="button" data-play aria-label="Pause film">Pause</button>
+      <div class="scrub" hidden>
         <label for="film-time">Film position</label><output for="film-time">{film.chapters[0].label}</output>
         <input type="range" id="film-time" min="0" max={film.duration} step=".01" value="0" aria-valuetext={'0 seconds, '+film.chapters[0].label}/>
         <div class="marks" aria-hidden="true">{film.chapters.map(c=><span data-time={c.start}></span>)}</div>
