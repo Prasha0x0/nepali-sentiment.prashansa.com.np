@@ -1,0 +1,15 @@
+{
+  "name": "Nepali sentiment",
+  "short_name": "Nepali sentiment",
+  "description": "Read a Nepali sentence word by word through four recurrent networks, then try your own sentence privately.",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#fbf2da",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "comments": 601,
+  "testedWords": 6694,
+  "examples": 7,
+  "wordKeys": 3026,
+  "labelMismatches": 0,
+  "float32TestLabelMismatches": 0,
+  "float16ChangedTestLabelSets": 2,
+  "maxStateError": 9.387731552124023e-7,
+  "maxQuantizationChange": 0.00034166120611345274,
+  "maxProbabilityError": {
+    "float32": 2.6571085376403403e-7,
+    "float16": 0.0003414464798676131
+  },
+  "maxMetricError": 0.0000019084697889804048,
+  "metrics": {
+    "RNN": {
+      "Macro F1": 0.6404573547276416,
+      "Micro F1": 0.6466367713004484,
+      "Samples F1": 0.6380476982806456,
+      "Micro Precision": 0.5202020202020202,
+      "Micro Recall": 0.8542654028436019,
+      "ROC-AUC": 0.6413371351025595,
+      "Hamming Loss": 0.4370493621741542,
+      "Subset Accuracy": 0.1713810316139767,
+      "F1 Negative": 0.6953316953316954,
+      "F1 Positive": 0.7267833109017496,
+      "F1 Neutral": 0.49925705794947994
+    },
+    "LSTM": {
+      "Macro F1": 0.6613646117803293,
+      "Micro F1": 0.670863309352518,
+      "Samples F1": 0.6689961175818108,
+      "Micro Precision": 0.5405797101449276,
+      "Micro Recall": 0.8838862559241706,
+      "ROC-AUC": 0.7059817895707378,
+      "Hamming Loss": 0.4059900166389351,
+      "Subset Accuracy": 0.19966722129783693,
+      "F1 Negative": 0.7122905027932961,
+      "F1 Positive": 0.7612293144208038,
+      "F1 Neutral": 0.5105740181268882
+    },
+    "Bi-LSTM": {
+      "Macro F1": 0.6597070877777411,
+      "Micro F1": 0.6738641475483581,
+      "Samples F1": 0.6764836383804793,
+      "Micro Precision": 0.5431472081218274,
+      "Micro Recall": 0.8874407582938388,
+      "ROC-AUC": 0.7002326196015337,
+      "Hamming Loss": 0.4021075984470327,
+      "Subset Accuracy": 0.21797004991680533,
+      "F1 Negative": 0.7157894736842105,
+      "F1 Positive": 0.734321550741163,
+      "F1 Neutral": 0.5290102389078498
+    },
+    "GRU": {
+      "Macro F1": 0.6657979223814592,
+      "Micro F1": 0.6789072995969547,
+      "Samples F1": 0.6818635607321158,
+      "Micro Precision": 0.5457163426925846,
+      "Micro Recall": 0.8981042654028436,
+      "ROC-AUC": 0.7012643388065953,
+      "Hamming Loss": 0.39767054908485855,
+      "Subset Accuracy": 0.22296173044925124,
+      "F1 Negative": 0.7083333333333334,
+      "F1 Positive": 0.7587822014051522,
+      "F1 Neutral": 0.530278232405892
+    }
+  },
+  "chromiumVersion": "161.0.8219.4"
+}

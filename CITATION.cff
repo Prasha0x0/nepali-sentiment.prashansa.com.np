@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this repository when using the code or results."
+title: "Nepali sentiment, word by word"
+type: software
+authors:
+  - family-names: Tuladhar
+    given-names: Prashansa
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/Prasha0x0/nepali-sentiment.prashansa.com.np"

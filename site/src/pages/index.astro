@@ -1,0 +1,20 @@
+---
+import PressPlate from '../components/PressPlate.astro';
+import Base from '../layouts/Base.astro';
+import Film from '../components/Film.astro';
+import Comparison from '../components/Comparison.astro';
+import {study,samples,format,percent,rule,decisionGroups,missingWords} from '../lib/study';
+const d=study.dataset;
+---
+<Base><Film/><article id="story" class="essay">
+<header class="opening"><p class="eyebrow">Field notes / Language</p><h2>A comment can carry more than one feeling.</h2><p>I wanted to see what a network keeps as it reads Nepali. A single word can change the memory. Sometimes the model never learned that word at all.</p></header>
+
+<section class="spread"><h2>Three labels can fit</h2><div><p>Negative, Positive and Neutral are non-exclusive labels. In this collection, {d.multilabel.toLocaleString('en-US')} of {d.rows.toLocaleString('en-US')} comments carry more than one. A model can earn credit for one label and still miss the full set.</p><div class="legend">▲ Negative　● Positive　■ Neutral</div></div></section>
+<section class="spread"><h2>Follow the headline</h2><div><p class="specimen" lang="ne">{samples[0].text}</p><p>{samples[0].meaning} The letters hang from a shirorekha. I use that line to follow a word into memory. Each band in the film holds {study.settings.hidden_dim} traces. A bend records a hidden unit’s activation. These units have no assigned sentiment.</p></div></section>
+<PressPlate scene="memory" caption="The saved state after each word, etched across the bed of the press. The two central bands are the two directions of the Bi-LSTM." description="Fine contours rise and fall across four model ranges."/>
+<section class="spread"><h2>Four ways to remember</h2><div><p>The RNN updates its state directly. The LSTM keeps a separate cell with gates for writing, keeping and reading it. The GRU uses gates to blend old and new information. The Bi-LSTM reads both ways, so its reverse state at a word already includes the words to its right.</p><a href="/lab/">Step through a sentence in the lab</a></div></section>
+<section class="spread"><h2>The rule that says everything</h2><div><p>Predicting all labels earns {format(rule['Macro F1'])} macro F1. It gets the whole set right on just {percent(rule['Subset Accuracy'])} of test comments. The word and character TF-IDF classifier scores {format(study.baseline.metrics['Macro F1'])} macro F1 on the public masked test set and beats all four saved recurrent networks.</p></div></section>
+<Comparison/>
+<section class="spread"><h2>Words outside the vocabulary</h2><div><p>{percent(d.test_unknown_rate)} of test word tokens share a single unknown ID. In <span lang="ne">{samples[1].text}</span>, the words <span lang="ne">{missingWords(samples[1]).join(' · ')}</span> share that ID. {decisionGroups(samples[1])}</p><a href="/evidence/">Inspect the unknown-word groups and bootstrap intervals</a></div></section>
+<section class="spread"><h2>What I would test next</h2><div><p>I would start with a second source of comments and check how thresholds travel between topics. The lost XLM-R checkpoint leaves only a score. The smaller models let me inspect an actual decision, but none are calibrated for judging people.</p><a href="/paper/">Read the methods and limits</a></div></section>
+</article></Base>

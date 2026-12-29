@@ -1,0 +1,8 @@
+---
+interface Props { scene: string; caption: string; description: string }
+const {scene,caption,description}=Astro.props;
+---
+<figure class="press-plate">
+  <picture><source media="(max-width:600px)" srcset={'/film/'+scene+'-phone.webp'}/><img loading="lazy" decoding="async" width="1200" height="750" src={'/film/'+(scene==='memory'?'memory-plate':scene)+'.webp'} alt={description}/></picture>
+  <figcaption>{caption}</figcaption>
+</figure>

@@ -1,0 +1,182 @@
+{
+  "protocol": "Unreleased original inputs. CPU checkpoint reproduction against saved metrics, paired bootstrap and fresh ten-seed fits use the original token identities. XLM-R is archival only.",
+  "dataset": {
+    "rows": 4006,
+    "split": [
+      2804,
+      601,
+      601
+    ],
+    "vocabulary": 3357,
+    "test_unknown_rate": 0.32865252464893935
+  },
+  "bootstrap": {
+    "seed": 42,
+    "draws": 2000,
+    "confidence": 0.95
+  },
+  "models": {
+    "RNN": {
+      "metrics": {
+        "Micro F1": 0.6694955209806694,
+        "Macro F1": 0.658621924693206,
+        "Samples F1": 0.672434830837493,
+        "Micro Precision": 0.5559906029757243,
+        "Micro Recall": 0.8412322274881516,
+        "Subset Accuracy": 0.23294509151414308,
+        "Hamming Loss": 0.38879645036051025,
+        "ROC-AUC": 0.6810855541926207,
+        "F1 Negative": 0.7123655913978495,
+        "F1 Positive": 0.7391304347826086,
+        "F1 Neutral": 0.5243697478991597
+      },
+      "archive_max_error": 0.0,
+      "paired_difference": {
+        "Macro F1": {
+          "mean": 0.02892540871411004,
+          "interval": [
+            0.010221253192370813,
+            0.04625289184286687
+          ]
+        },
+        "Subset Accuracy": {
+          "mean": 0.18921048252911812,
+          "interval": [
+            0.15307820299500832,
+            0.22462562396006655
+          ]
+        }
+      }
+    },
+    "LSTM": {
+      "metrics": {
+        "Micro F1": 0.6913932477413219,
+        "Macro F1": 0.6788175048324696,
+        "Samples F1": 0.7014420410427066,
+        "Micro Precision": 0.5774424146147736,
+        "Micro Recall": 0.8613744075829384,
+        "Subset Accuracy": 0.27454242928452577,
+        "Hamming Loss": 0.35995562950637827,
+        "ROC-AUC": 0.743122321059506,
+        "F1 Negative": 0.7131782945736435,
+        "F1 Positive": 0.766398158803222,
+        "F1 Neutral": 0.5568760611205433
+      },
+      "archive_max_error": 0.0,
+      "paired_difference": {
+        "Macro F1": {
+          "mean": 0.049237001863383006,
+          "interval": [
+            0.030518320014411203,
+            0.06699244305515357
+          ]
+        },
+        "Subset Accuracy": {
+          "mean": 0.23159900166389344,
+          "interval": [
+            0.1930116472545757,
+            0.26959234608985005
+          ]
+        }
+      }
+    },
+    "Bi-LSTM": {
+      "metrics": {
+        "Micro F1": 0.6961538461538461,
+        "Macro F1": 0.681240797749504,
+        "Samples F1": 0.7043815862451468,
+        "Micro Precision": 0.5857605177993528,
+        "Micro Recall": 0.8578199052132701,
+        "Subset Accuracy": 0.2961730449251248,
+        "Hamming Loss": 0.3505268996117582,
+        "ROC-AUC": 0.7394459329182933,
+        "F1 Negative": 0.7249283667621776,
+        "F1 Positive": 0.7428571428571429,
+        "F1 Neutral": 0.5759368836291914
+      },
+      "archive_max_error": 0.0,
+      "paired_difference": {
+        "Macro F1": {
+          "mean": 0.05158971006870308,
+          "interval": [
+            0.03190299037939587,
+            0.07081714569513194
+          ]
+        },
+        "Subset Accuracy": {
+          "mean": 0.2529717138103161,
+          "interval": [
+            0.21297836938435938,
+            0.29284525790349414
+          ]
+        }
+      }
+    },
+    "GRU": {
+      "metrics": {
+        "Micro F1": 0.6962202519832011,
+        "Macro F1": 0.6805219758940725,
+        "Samples F1": 0.707875762617859,
+        "Micro Precision": 0.5742879137798307,
+        "Micro Recall": 0.8838862559241706,
+        "Subset Accuracy": 0.2778702163061564,
+        "Hamming Loss": 0.3610648918469218,
+        "ROC-AUC": 0.737573684186004,
+        "F1 Negative": 0.7146892655367232,
+        "F1 Positive": 0.7673098751418842,
+        "F1 Neutral": 0.5595667870036101
+      },
+      "archive_max_error": 0.0,
+      "paired_difference": {
+        "Macro F1": {
+          "mean": 0.05077655634234091,
+          "interval": [
+            0.0325965031369518,
+            0.0687285185376719
+          ]
+        },
+        "Subset Accuracy": {
+          "mean": 0.23474043261231275,
+          "interval": [
+            0.19800332778702162,
+            0.27287853577371046
+          ]
+        }
+      }
+    },
+    "XLM-R (fine-tuned)": {
+      "metrics": {
+        "Micro F1": 0.7308270676691729,
+        "Macro F1": 0.7176643744622306,
+        "Samples F1": 0.7515252357182474,
+        "Micro Precision": 0.6333622936576889,
+        "Micro Recall": 0.8637440758293838,
+        "Subset Accuracy": 0.37437603993344426,
+        "Hamming Loss": 0.2978369384359401,
+        "ROC-AUC": 0.8074620432774372,
+        "F1 Negative": 0.7617602427921093,
+        "F1 Positive": 0.7838827838827839,
+        "F1 Neutral": 0.6073500967117988
+      },
+      "source": "From the saved result file, the weights no longer exist."
+    }
+  },
+  "replications": {
+    "RNN": {
+      "mean": 0.6579417400096099,
+      "sample_sd": 0.00652261254109474
+    },
+    "LSTM": {
+      "mean": 0.6813234985453395,
+      "sample_sd": 0.008255021660937646
+    },
+    "Bi-LSTM": {
+      "mean": 0.678640610892366,
+      "sample_sd": 0.007373958676563079
+    },
+    "GRU": {
+      "mean": 0.6822442055873357,
+      "sample_sd": 0.006535702431502463
+    }
+  }
+}

@@ -1,0 +1,10 @@
+---
+import {models,study,format} from '../lib/study';
+const intervals=models.map(model=>({model,...study.saved[model].paired_difference['Macro F1']}));
+const ends=intervals.flatMap(r=>r.interval);
+const lo=Math.min(...ends,0), hi=Math.max(...ends);
+const x=(v:number)=>8+84*(v-lo)/(hi-lo);
+---
+<figure class="interval-plate"><figcaption>Change in macro F1 from always predicting all labels</figcaption>
+{intervals.map(r=><div class="interval-row"><strong>{r.model}</strong><svg viewBox="0 0 100 12" aria-hidden="true" preserveAspectRatio="none"><path d="M0 6H100" class="axis"/><line x1={x(0)} x2={x(0)} y1="0" y2="12" class="zero"/><line x1={x(r.interval[0])} x2={x(r.interval[1])} y1="6" y2="6" class="extent"/><circle cx={x(study.saved[r.model].metrics['Macro F1']-study.rules['Baseline: all labels']['Macro F1'])} cy="6" r="1.6"/></svg><span>{r.interval.map(format).join(' to ')}</span></div>)}
+<p>The vertical tick marks zero gain. Each span covers the paired bootstrap interval.</p></figure>

@@ -1,0 +1,24 @@
+{
+  "model": "Bi-LSTM",
+  "seed": 42,
+  "epochs": 9,
+  "best_epoch": 4,
+  "thresholds": [
+    0.3,
+    0.35,
+    0.4
+  ],
+  "metrics": {
+    "Micro F1": 0.6633707865168539,
+    "Macro F1": 0.6541608600140437,
+    "Samples F1": 0.6638935108153078,
+    "Micro Precision": 0.5343953656770456,
+    "Micro Recall": 0.8744075829383886,
+    "Subset Accuracy": 0.20299500831946754,
+    "Hamming Loss": 0.4154187465335552,
+    "ROC-AUC": 0.7003841411688772,
+    "F1 Negative": 0.7036569987389659,
+    "F1 Positive": 0.7220843672456576,
+    "F1 Neutral": 0.536741214057508
+  }
+}

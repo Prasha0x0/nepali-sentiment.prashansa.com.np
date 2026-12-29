@@ -1,0 +1,12 @@
+---
+import {rows,format,models,study,bestCheckpoint,archivedNetworks,archivedXlmr} from '../lib/study';
+---
+<figure class="measure"><figcaption>Public ranking · Visible masked text · {study.dataset.split[2]} held out</figcaption><table><thead><tr><th scope="col">Method</th><th scope="col">Macro F1</th><th scope="col">Exact match</th></tr></thead>
+<tbody>{rows.map(r=><tr><th scope="row">{r.name}</th><td><meter min="0" max="1" value={r.metrics['Macro F1']} aria-label={r.name+' macro F1'}></meter> {format(r.metrics['Macro F1'])}</td><td>{format(r.metrics['Subset Accuracy'])}</td></tr>)}</tbody></table><p>All methods above read the released masked comments. {bestCheckpoint} leads the saved networks with {format(study.saved[bestCheckpoint].metrics['Macro F1'])} macro F1.</p>
+<section class="archive">
+<h2>Saved networks before and after masking</h2>
+<p>The public data masks names, so the saved networks now receive fewer of the words they saw during training.</p>
+<table><caption>Macro F1 for the same four checkpoints</caption><thead><tr><th scope="col">Network</th><th scope="col">Before masking</th><th scope="col">Public masked</th></tr></thead>
+<tbody>{models.map(name=><tr><th scope="row">{name}</th><td>{format(archivedNetworks[name].metrics['Macro F1'])}</td><td>{format(study.saved[name].metrics['Macro F1'])}</td></tr>)}</tbody></table>
+</section>
+<aside class="archive"><h2>From the archived study</h2><p>XLM-R reached <strong>{format(archivedXlmr['Macro F1'])}</strong> macro F1 on the original text before masking. Its fine-tuned weights are lost, so a score on the public masked text is unavailable.</p></aside></figure>

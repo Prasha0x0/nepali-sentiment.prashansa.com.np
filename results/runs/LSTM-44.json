@@ -1,0 +1,24 @@
+{
+  "model": "LSTM",
+  "seed": 44,
+  "epochs": 10,
+  "best_epoch": 5,
+  "thresholds": [
+    0.35,
+    0.25,
+    0.35
+  ],
+  "metrics": {
+    "Micro F1": 0.6701893439013651,
+    "Macro F1": 0.6581949849937071,
+    "Samples F1": 0.6721575152523572,
+    "Micro Precision": 0.5332866152768044,
+    "Micro Recall": 0.9016587677725119,
+    "Subset Accuracy": 0.19966722129783693,
+    "Hamming Loss": 0.4154187465335552,
+    "ROC-AUC": 0.7062461914165624,
+    "F1 Negative": 0.7246753246753247,
+    "F1 Positive": 0.7291428571428571,
+    "F1 Neutral": 0.5207667731629393
+  }
+}

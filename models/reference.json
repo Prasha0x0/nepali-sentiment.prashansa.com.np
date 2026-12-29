@@ -1,0 +1,68 @@
+{
+  "models": {
+    "RNN": {
+      "thresholds": [
+        0.4,
+        0.3,
+        0.45
+      ],
+      "sha256": "a49019eb93a4c449941da763679f4ab388393133b2ac49dca7d3a25d886cc621"
+    },
+    "LSTM": {
+      "thresholds": [
+        0.5,
+        0.2,
+        0.35
+      ],
+      "sha256": "d480390980046652dda8f919410cc2c4fadb32e7e424fa800e644de3a9ba1db6"
+    },
+    "Bi-LSTM": {
+      "thresholds": [
+        0.4,
+        0.25,
+        0.45
+      ],
+      "sha256": "9c534b6fe896722005ab5f7aa30076a6a8dc9ab5b2240c7e65aefac52ad7bbff"
+    },
+    "GRU": {
+      "thresholds": [
+        0.4,
+        0.2,
+        0.45
+      ],
+      "sha256": "c1305567c2e644406468a5cb39e68b1fd44d6d59b1da6a57eee82608fa055286"
+    }
+  },
+  "examples": [
+    "मलाई यो खाना मन पर्यो।",
+    "भोलि बिहान दस बजे बैठक बस्छ",
+    "आजको चिया मिठो छ।",
+    "किताब यहाँ छ।",
+    "आज आकाश सफा छ।",
+    "पानी चिसो छ।",
+    "आजको यात्रा सजिलो भयो।"
+  ],
+  "settings": {
+    "seed": 42,
+    "max_len": 40,
+    "min_freq": 2,
+    "embed_dim": 128,
+    "hidden_dim": 128,
+    "dropout": 0.4,
+    "rnn_batch_size": 32,
+    "rnn_lr": 0.001,
+    "rnn_max_epochs": 30,
+    "patience": 5,
+    "ft_model": "FacebookAI/xlm-roberta-base",
+    "ft_max_len": 128,
+    "ft_batch_size": 16,
+    "ft_lr": 2e-05,
+    "ft_epochs": 8,
+    "pos_weight": {
+      "Negative": 1.0348330736160278,
+      "Positive": 0.6891566514968872,
+      "Neutral": 2.1017699241638184
+    },
+    "quick_run": false
+  }
+}

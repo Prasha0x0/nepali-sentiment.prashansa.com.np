@@ -1,0 +1,56 @@
+---
+import {existsSync} from 'node:fs';
+import config from '../../site.config.mjs';
+import {samples, models, decisionGroups, format, missingWords, rule, study} from '../lib/study';
+import '../styles/film.css';
+const { film } = config;
+const portraits = film.chapters.filter(c => existsSync('public/film/'+c.id+'-phone.webp')).map(c=>c.id);
+const focus = (film as typeof film & { focus?: string }).focus ?? 'right';
+---
+<section id="film" aria-labelledby="film-title" tabindex="0" data-focus={focus} data-words={samples[0].text}>
+  <div class="film-screen">
+    <div class="film-art" aria-hidden="true">
+      <picture class="film-poster">
+        <source media="(max-width: 650px) and (orientation:portrait)" srcset="/film/tall.webp"/>
+        <img src="/film/wide.webp" width="1440" height="900" alt="" fetchpriority="high"/>
+      </picture>
+      <div class="film-stills" data-portraits={portraits.join(' ')}></div>
+    </div>
+    <div class="film-copy">
+      {film.chapters.map((_,i)=><div class="film-cue" hidden={i!==0}>
+        <p class="plate-number"><b>{String(i+1).padStart(2,'0')}</b><span></span>{['The shirorekha','Hidden states','Decision thresholds','Unknown words','Test set · Macro F1'][i]}</p>
+        {i===0 ? <h1 id="film-title">What stays after a word?</h1> : <h2>{['','Inside the memory','Where the ink settles','A meeting at ten','A rule without words'][i]}</h2>}
+      </div>)}
+    </div>
+    <div class="press-notes">
+      <div data-note="0"><p class="press-caption">{samples[0].meaning}</p><p class="press-detail">The open frame marks <span lang="ne">{missingWords(samples[0]).join(" · ")}</span> as unknown.</p></div>
+      <div data-note="1" hidden><p class="press-caption"><span lang="ne" data-current-word></span></p>
+        <p class="press-detail">One contour per hidden unit. The Bi-LSTM reads in both directions.</p>
+        <p class="press-key">Far to near · RNN &nbsp; / &nbsp; LSTM &nbsp; / &nbsp; Bi-LSTM → ← &nbsp; / &nbsp; GRU</p></div>
+      <div data-note="2" hidden><p class="press-caption">RNN selects {samples[0].decisions.RNN.labels.toLowerCase().replace(' + ',' and ')}.</p>
+        <p class="press-detail">Brass ticks mark cutoffs. Read RNN, LSTM, Bi-LSTM, then GRU.</p>
+        <p class="press-key"><span class="pair-label">RNN score / cutoff</span>  {samples[0].decisions.RNN.probs.map((v,j)=><span class="dial-reading">{['▲','●','■'][j]} {v.toFixed(2)} / {study.saved.RNN.thresholds[j].toFixed(2)}</span>)}</p></div>
+      <div data-note="3" hidden><p class="press-caption">{samples[1].meaning}</p>
+        <p class="press-detail">{samples[1].ids.filter(id=>id===1).length} open frames mark unknown words.</p></div>
+      <div data-note="4" hidden><p class="press-caption">Always all labels · {format(rule['Macro F1'])}</p><p class="press-detail">Height shows the lead over the rule, enlarged.</p><p class="press-key rule-key">{models.map(m=><span>{m} {format(study.saved[m].metrics['Macro F1'])}</span>)}</p></div>
+    </div>
+    <div class="transport">
+      <button type="button" data-play aria-label="Pause film">Pause</button>
+      <div class="scrub">
+        <label for="film-time">Film position</label><output for="film-time">{film.chapters[0].label}</output>
+        <input type="range" id="film-time" min="0" max={film.duration} step=".01" value="0" aria-valuetext={'0 seconds, '+film.chapters[0].label}/>
+        <div class="marks" aria-hidden="true">{film.chapters.map(c=><span data-time={c.start}></span>)}</div>
+      </div>
+      {config.pages.story && <a href="#story">Skip to the story</a>}
+      <details class="transcript">
+        <summary>Read the film</summary>
+        <div class="reading" role="region" aria-label="Film transcript" tabindex="0">
+          {film.chapters.map((c,i)=><section><p class="eyebrow">{c.start} s · {c.label}</p><h2>{c.title}</h2><p>{c.reading}</p>{(i===2||i===3)&&<p>{decisionGroups(samples[i===2?0:1])}</p>}{[0,3].includes(i)&&<p><span lang="ne">{samples[i===0?0:1].text}</span> · {samples[i===0?0:1].meaning}</p>}
+{(i===2||i===3)&&<ul>{models.map(m=><li>{m} selects {samples[i===2?0:1].decisions[m].labels}. In negative, positive, neutral order, its scores are {samples[i===2?0:1].decisions[m].probs.map(format).join(', ')} against thresholds of {study.saved[m].thresholds.map(format).join(', ')}.</li>)}</ul>}
+{i===4&&<p>Always all labels earns {format(rule['Macro F1'])}. {models.map(m=>m+' '+format(study.saved[m].metrics['Macro F1'])).join(' · ')}.</p>}</section>)}
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+<script>import '../scripts/film';</script>

@@ -1,0 +1,7 @@
+---
+import PressPlate from '../components/PressPlate.astro';
+import Base from '../layouts/Base.astro';
+import config from '../../site.config.mjs';
+---
+<Base title="About"><article class="essay"><header class="opening"><p class="eyebrow">About / The study</p><h1>Why follow a word?</h1><p>I wanted to see what happens between typing a sentence and receiving a label. Keeping the hidden states makes it possible to follow every step of these small networks.</p></header>
+<PressPlate scene="line" caption="The headline joins the letters in a word. Here it also joins the sentence to the computation." description="Raised Devanagari food sentence suspended from brass rails."/><section class="spread"><h2>Where the comments came from</h2><div><p>I participated in the <a href="https://www.wianepal.org/">WIA Nepal</a> course programme. The collection comes from one source and contains political speech and abusive language. This site uses demonstration sentences. Please use a <a href={config.repo+'/issues'}>repository issue</a> for removal requests without quoting the comment.</p></div></section><section class="spread"><h2>How to use this work</h2><div><p>Trace a saved sentence, try an edit in the lab, then read the evidence beside the decisions. The threshold marks explain how a model chose a label. They cannot tell you what the writer meant.</p><a href={config.links.colab}>Open the training notebook</a></div></section></article></Base>

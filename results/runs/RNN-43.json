@@ -1,0 +1,24 @@
+{
+  "model": "RNN",
+  "seed": 43,
+  "epochs": 11,
+  "best_epoch": 6,
+  "thresholds": [
+    0.35,
+    0.15,
+    0.5
+  ],
+  "metrics": {
+    "Micro F1": 0.6584327086882453,
+    "Macro F1": 0.641662745815554,
+    "Samples F1": 0.654242928452579,
+    "Micro Precision": 0.5139627659574468,
+    "Micro Recall": 0.9158767772511849,
+    "Subset Accuracy": 0.15141430948419302,
+    "Hamming Loss": 0.44481419855795895,
+    "ROC-AUC": 0.6540395400378439,
+    "F1 Negative": 0.6846846846846847,
+    "F1 Positive": 0.7394957983193278,
+    "F1 Neutral": 0.5008077544426495
+  }
+}

@@ -1,0 +1,49 @@
+name: Publication checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: site
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  NODE_USE_SYSTEM_CA: '1'
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/install
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+      - run: npm run verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: site
+          path: site/dist
+  audit:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        route: ['/', '/lab/', '/evidence/', '/paper/', '/about/', '/404']
+        preset: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/install
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: site
+          path: site/dist
+      - env:
+          ROUTE: ${{ matrix.route }}
+          PRESET: ${{ matrix.preset }}
+        run: |
+          npm run audit -- --route="$ROUTE" --preset="$PRESET"
+          if [ "$ROUTE" != /404 ]; then npm run audit -- --route="$ROUTE" --preset="$PRESET" --only=lighthouse; fi
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: findings-${{ strategy.job-index }}
+          path: site/reports/

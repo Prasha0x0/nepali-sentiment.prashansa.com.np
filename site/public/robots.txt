@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nepali-sentiment.prashansa.com.np/sitemap.xml

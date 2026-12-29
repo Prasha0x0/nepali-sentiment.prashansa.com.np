@@ -1,0 +1,24 @@
+{
+  "model": "GRU",
+  "seed": 51,
+  "epochs": 10,
+  "best_epoch": 5,
+  "thresholds": [
+    0.45,
+    0.2,
+    0.45
+  ],
+  "metrics": {
+    "Micro F1": 0.67360454115421,
+    "Macro F1": 0.6568806671578779,
+    "Samples F1": 0.6790349417637271,
+    "Micro Precision": 0.5606299212598426,
+    "Micro Recall": 0.8436018957345972,
+    "Subset Accuracy": 0.24792013311148087,
+    "Hamming Loss": 0.3826955074875208,
+    "ROC-AUC": 0.7130364565874855,
+    "F1 Negative": 0.7027818448023426,
+    "F1 Positive": 0.7480045610034207,
+    "F1 Neutral": 0.51985559566787
+  }
+}
